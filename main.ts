@@ -1,33 +1,27 @@
-// The Apology After the Wrong Fix — entry 1.
-// Writes one fixed apology line to $MAKEFUN_OUTPUT_DIR/entry.txt.
+// The Apology After the Wrong Fix — entry 2.
+// A tiny Node program (stdlib only) that writes the entry's one-line
+// apology to $MAKEFUN_OUTPUT_DIR/entry.txt, byte for byte, no newline.
 
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
-// Resolve where this script lives, so nothing depends on the cwd.
-const here = dirname(fileURLToPath(import.meta.url));
-void here;
+// The gate counts characters, so the file must hold the line exactly:
+// no trailing newline, no extra whitespace, nothing before or after it.
+const apology =
+  "Sorry — I fixed the bug in the demo, declared victory, and only then noticed your actual app was still on fire.";
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
-  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
-}
-
-const line =
-  "Sorry — I fixed the bug with total confidence, in the wrong repository, and the tests passed anyway.";
-
-// The gate: entry.txt must hold 1 to 200 characters of real text.
-if (line.length < 1 || line.length > 200) {
-  throw new Error(`apology line is ${line.length} characters, outside the 1-200 gate`);
+  throw new Error("MAKEFUN_OUTPUT_DIR is not set; refusing to guess an output location.");
 }
 
 mkdirSync(outDir, { recursive: true });
 
 const target = join(outDir, "entry.txt");
-writeFileSync(target, line, "utf8");
+writeFileSync(target, apology, { encoding: "utf8" });
+
 try {
   chmodSync(target, 0o644);
 } catch {
-  // chmod is best-effort on some filesystems; the file is already written.
+  // The file is already written; a permission tweak must never fail the run.
 }
